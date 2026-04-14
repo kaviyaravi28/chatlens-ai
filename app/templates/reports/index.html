@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block breadcrumb %}Reports{% endblock %}
+
+{% block content %}
+<div class="reports-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span class="page-title-icon">📋</span>
+        Forensic Reports
+      </h1>
+      <p class="page-subtitle">Generated PDF reports for all analyzed cases</p>
+    </div>
+    <a href="{{ url_for('upload.upload') }}" class="btn-primary">+ New Analysis</a>
+  </div>
+
+  {% if reports %}
+  <div class="card">
+    <div class="table-wrapper">
+      <table class="data-table" aria-label="Forensic reports table">
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Case</th>
+            <th>Generated</th>
+            <th>File Size</th>
+            <th>Risk Level</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for report in reports %}
+          <tr class="table-row row-{{ report.case.risk_level }}">
+            <td class="font-mono">#{{ '%04d' % report.id }}</td>
+            <td>
+              <a href="{{ url_for('analysis.results', case_id=report.case_id) }}" class="table-link">
+                CASE-{{ '%04d' % report.case_id }}
+              </a>
+              <span class="text-xs opacity-50 ml-1">{{ report.case.original_filename[:25] }}</span>
+            </td>
+            <td class="font-mono text-sm">{{ report.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="text-sm">{{ (report.file_size / 1024)|round(1) }} KB</td>
+            <td><span class="badge badge-{{ report.case.risk_level }}">{{ report.case.risk_level|upper }}</span></td>
+            <td>
+              <div class="table-action-group">
+                <a href="{{ url_for('analysis.results', case_id=report.case_id) }}" class="table-action-btn">View</a>
+                <a href="{{ url_for('reports.download', report_id=report.id) }}" class="table-action-btn table-action-btn-primary">⬇ PDF</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty-state-large card">
+    <div class="empty-icon">📋</div>
+    <h2 class="empty-title">No Reports Yet</h2>
+    <p class="empty-desc">Analyze a chat file and generate a PDF report to see it here.</p>
+    <a href="{{ url_for('upload.upload') }}" class="btn-primary mt-4">Upload & Analyze</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Timeline — Case {{ case.id }}{% endblock %}
+{% block breadcrumb %}Timeline · CASE-{{ '%04d' % case.id }}{% endblock %}
+
+{% block content %}
+<div class="timeline-page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        <span class="page-title-icon">🕐</span>
+        Event Timeline
+      </h1>
+      <p class="page-subtitle">Chronological view of CASE-{{ '%04d' % case.id }} · {{ case.original_filename }}</p>
+    </div>
+    <a href="{{ url_for('analysis.results', case_id=case.id) }}" class="btn-secondary">
+      ← Back to Results
+    </a>
+  </div>
+
+  <div class="timeline-container">
+    <div class="timeline-line"></div>
+
+    {% for msg in messages %}
+    <div class="timeline-event {% if msg.flagged %}timeline-event-flagged{% endif %}">
+      <!-- Dot -->
+      <div class="timeline-dot timeline-dot-{{ msg.risk_level }}">
+        {% if msg.risk_level == 'high' %}⚠{% elif msg.risk_level == 'medium' %}◎{% else %}·{% endif %}
+      </div>
+
+      <!-- Card -->
+      <div class="timeline-card timeline-card-{{ msg.risk_level }}">
+        <div class="timeline-card-header">
+          <span class="timeline-sender">{{ msg.sender or 'Unknown' }}</span>
+          <span class="timeline-ts font-mono">
+            {% if msg.timestamp %}
+              {{ msg.timestamp.strftime('%d %b %Y · %H:%M') }}
+            {% else %}
+              msg #{{ msg.message_index + 1 if msg.message_index is not none else '?' }}
+            {% endif %}
+          </span>
+          {% if msg.flagged %}
+          <span class="badge badge-{{ msg.risk_level }} ml-2">{{ msg.risk_level|upper }}</span>
+          {% endif %}
+        </div>
+        <p class="timeline-content">{{ msg.content }}</p>
+        {% if msg.threat_types %}
+        <div class="timeline-threats">
+          {% for tt in msg.threat_types %}
+          <span class="threat-pill">{{ tt|replace('_',' ')|title }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if not messages %}
+    <div class="empty-state">
+      <p>No messages to display.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

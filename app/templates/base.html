@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Chat Message Forensic Analyzer — SOC-grade cybersecurity platform for detecting scams, phishing and blackmail in chat exports." />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>{% block title %}ForensicAnalyzer{% endblock %} | Cyber SOC Platform</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+
+  <!-- Custom theme CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body class="app-body" x-data="appState()" :class="themeClass" @keydown.escape.window="sidebarOpen = false">
+
+  {% if current_user.is_authenticated %}
+  <!-- ═══ SIDEBAR ═══════════════════════════════════════════════════════ -->
+  <aside class="sidebar" :class="{ 'sidebar-collapsed': !sidebarOpen }">
+
+    <!-- Logo -->
+    <div class="sidebar-logo" style="justify-content: center; padding: 24px 0 12px 0;">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ChatLens AI Logo" style="width: 80%; max-height: 80px; object-fit: contain; filter: drop-shadow(0 0 20px rgba(255,255,255,0.15));">
+    </div>
+
+    <div class="sidebar-divider"></div>
+
+    <!-- Nav links -->
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}nav-link-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+          <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+        </svg>
+        <span class="nav-label" x-show="sidebarOpen">Dashboard</span>
+        <span class="nav-tooltip" x-show="!sidebarOpen">Dashboard</span>
+      </a>
+      <a href="{{ url_for('upload.upload') }}" class="nav-link {% if request.endpoint == 'upload.upload' %}nav-link-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <span class="nav-label" x-show="sidebarOpen">Chat Upload</span>
+        <span class="nav-tooltip" x-show="!sidebarOpen">Chat Upload</span>
+      </a>
+      <a href="{{ url_for('image_forensic.upload') }}" class="nav-link {% if request.endpoint and 'image_forensic' in request.endpoint %}nav-link-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span class="nav-label" x-show="sidebarOpen">Image Forensics</span>
+        <span class="nav-tooltip" x-show="!sidebarOpen">Image Forensics</span>
+      </a>
+      <a href="{{ url_for('reports.list_reports') }}" class="nav-link {% if request.endpoint in ['reports.list_reports', 'reports.download'] %}nav-link-active{% endif %}">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>
+        </svg>
+        <span class="nav-label" x-show="sidebarOpen">Reports</span>
+        <span class="nav-tooltip" x-show="!sidebarOpen">Reports</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <!-- Theme switcher -->
+      <div class="theme-switcher" x-show="sidebarOpen">
+        <p class="theme-label">Theme</p>
+        <div class="theme-btns">
+          <button @click="setTheme('dark')" :class="{'theme-active': theme==='dark'}" class="theme-btn" title="Dark">🌙</button>
+          <button @click="setTheme('light')" :class="{'theme-active': theme==='light'}" class="theme-btn" title="Light">☀️</button>
+        </div>
+      </div>
+
+      <!-- User profile -->
+      <a href="{{ url_for('auth.logout') }}" class="nav-link nav-link-danger">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span class="nav-label" x-show="sidebarOpen">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN WRAPPER ══════════════════════════════════════════════════ -->
+  <div class="main-wrapper" :class="{ 'main-expanded': !sidebarOpen }">
+
+    <!-- Top Navbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button @click="sidebarOpen = !sidebarOpen" class="sidebar-toggle" aria-label="Toggle Sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="topbar-breadcrumb">
+          <span class="breadcrumb-root">SOC Platform</span>
+          <span class="breadcrumb-sep">›</span>
+          <span class="breadcrumb-current">{% block breadcrumb %}Dashboard{% endblock %}</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Live clock -->
+        <div class="live-clock font-mono" x-text="clock"></div>
+
+        <!-- Status indicator -->
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          <span>SYSTEM ONLINE</span>
+        </div>
+
+        <!-- Theme toggle (mobile) -->
+        <button @click="cycleTheme()" class="icon-btn" title="Toggle theme" x-show="!sidebarOpen || window.innerWidth < 768">
+          <span x-text="themeIcon"></span>
+        </button>
+
+        <!-- User avatar -->
+        <div class="user-avatar" title="{{ current_user.username }}">
+          {{ current_user.username[0].upper() }}
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-container" x-data="{show: true}" x-show="show">
+        {% for category, message in messages %}
+        <div class="flash" style="background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-primary);" role="alert">
+          <span class="flash-icon" style="color: var(--accent);">⚡</span>
+          <span>{{ message }}</span>
+          <button @click="show = false" class="flash-close" style="color: var(--text-muted);" aria-label="Dismiss">×</button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="page-footer" style="border-top: 1px solid var(--border); padding: 32px; background: transparent;">
+      <span style="color: var(--text-muted); font-size: 13px;">ChatLens AI &copy; 2026 Intelligence Operations</span>
+      <span class="font-mono text-[10px]" style="color: var(--border); margin-left: auto;">v1.2.0 — MONOCHROME CORE</span>
+    </footer>
+  </div>
+
+  {% else %}
+  <!-- Unauthenticated layout -->
+  <main class="auth-main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-container-auth">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {{ self.content() }}
+  </main>
+  {% endif %}
+
+  <!-- JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

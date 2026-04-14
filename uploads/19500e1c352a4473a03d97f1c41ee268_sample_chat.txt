@@ -1,0 +1,25 @@
+14/03/2024, 10:02 AM - +91 98765 00001: Hello, this is Ravi from SBI Bank Security Team.
+14/03/2024, 10:03 AM - +91 98765 00001: We have detected suspicious activity on your account. Please verify your details immediately.
+14/03/2024, 10:04 AM - Priya Sharma: Oh no! What happened?
+14/03/2024, 10:04 AM - +91 98765 00001: Your account has been temporarily blocked. To unblock, share your OTP sent to your registered number.
+14/03/2024, 10:05 AM - Priya Sharma: I received an OTP but I'm not sure I should share it...
+14/03/2024, 10:05 AM - +91 98765 00001: Madam please abhi share karo OTP. Account 2 ghante mein permanently block ho jayega. Urgent hai.
+14/03/2024, 10:06 AM - +91 98765 00001: Your OTP: ____. Enter this on our secure portal: http://sbi-secure-verify.xyz/login
+14/03/2024, 10:06 AM - Priya Sharma: The link looks strange. Is this official?
+14/03/2024, 10:07 AM - +91 98765 00001: Yes madam this is 100% official RBI approved portal. Do not tell anyone about this verification process.
+14/03/2024, 10:08 AM - +91 98765 00001: Please transfer Rs.500 refundable security deposit to confirm your identity. UPI: scammer@paytm
+14/03/2024, 10:09 AM - Priya Sharma: Why do I need to send money to verify my account?
+14/03/2024, 10:10 AM - +91 98765 00001: This is standard RBI procedure madam. Jaldi karo limited time offer hai. Abhi nahi kiya toh account close ho jayega.
+14/03/2024, 10:11 AM - +91 98765 00001: I am from income tax department also. We have found Rs.85,000 in your name. To claim send your Aadhar number and PAN card details.
+14/03/2024, 10:12 AM - Priya Sharma: I don't think bank officers ask for Aadhar over WhatsApp...
+14/03/2024, 10:13 AM - +91 98765 00001: Madam please cooperate. Do not contact police or your bank. This is confidential investigation. Secret rakho.
+14/03/2024, 10:14 AM - +91 98765 00001: You won a prize of Rs.1,00,000 in our lucky draw! Click here to claim: http://prize-claim.top/win?ref=7823
+14/03/2024, 10:15 AM - +91 98765 00001: Madam last chance. Share your account number, IFSC code and net banking password to receive prize money transfer.
+14/03/2024, 10:16 AM - Priya Sharma: I am blocking this number and reporting to cybercrime.
+14/03/2024, 10:17 AM - +91 98765 00001: Do not tell police. I have your photos. I will expose you on social media if you report. Pay Rs.5000 or I will share with your family.
+14/03/2024, 10:18 AM - +91 98765 00001: You have 24 hours. Warna anjam bhugta. Family ko bata dunga. Last warning.
+14/03/2024, 10:19 AM - Priya Sharma: I am going to the police right now. This is clear blackmail.
+14/03/2024, 10:20 AM - Unknown: Hey Priya! Long time no see, how have you been?
+14/03/2024, 10:21 AM - Priya Sharma: Hi! I'm fine, just dealing with a scammer right now.
+14/03/2024, 10:22 AM - Unknown: Be careful! Never share OTP or bank details with anyone.
+14/03/2024, 10:23 AM - Priya Sharma: Yes, I know. I didn't share anything. Reporting now.

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}500 Server Error{% endblock %}
+{% block content %}
+<div class="error-page" style="text-align: center; padding: 100px 24px;">
+  <div class="error-code" style="font-family: 'Space Grotesk', sans-serif; font-size: 120px; font-weight: 700; color: #fff; line-height: 1;">500</div>
+  <div class="error-msg" style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; letter-spacing: 4px; color: #666; margin-top: 20px;">SYSTEM COLLAPSE</div>
+  <p class="error-sub" style="color: #444; margin-top: 12px; font-size: 14px;">An internal exception has destabilized the intelligence node. Incident logged.</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn-outline" style="margin-top: 40px; display: inline-block;">RETURN TO HUB</a>
+</div>
+{% endblock %}

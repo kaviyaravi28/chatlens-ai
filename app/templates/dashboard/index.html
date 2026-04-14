@@ -1,0 +1,333 @@
+{% extends "base.html" %}
+{% block title %}SOC Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid">
+
+  <!-- ── STAT CARDS ─────────────────────────────────────────────────── -->
+  <div class="stats-row">
+
+    <div class="stat-card stat-card-blue">
+      <div class="stat-card-inner">
+        <div class="stat-info">
+          <p class="stat-label">Total Cases</p>
+          <p class="stat-value counter" data-target="{{ total_cases }}">{{ total_cases }}</p>
+          <p class="stat-sub">Analyzed sessions</p>
+        </div>
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-card-bar stat-bar-blue"></div>
+    </div>
+
+    <div class="stat-card stat-card-red">
+      <div class="stat-card-inner">
+        <div class="stat-info">
+          <p class="stat-label">Threat Alerts</p>
+          <p class="stat-value counter" data-target="{{ threat_alerts }}">{{ threat_alerts }}</p>
+          <p class="stat-sub">High/Medium risk cases</p>
+        </div>
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-card-bar stat-bar-red"></div>
+    </div>
+
+    <div class="stat-card stat-card-amber">
+      <div class="stat-card-inner">
+        <div class="stat-info">
+          <p class="stat-label">High Risk Messages</p>
+          <p class="stat-value counter" data-target="{{ high_risk_msgs }}">{{ high_risk_msgs }}</p>
+          <p class="stat-sub">Flagged for investigation</p>
+        </div>
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-card-bar stat-bar-amber"></div>
+    </div>
+
+    <div class="stat-card stat-card-green">
+      <div class="stat-card-inner">
+        <div class="stat-info">
+          <p class="stat-label">Reports Generated</p>
+          <p class="stat-value counter" data-target="{{ total_reports }}">{{ total_reports }}</p>
+          <p class="stat-sub">PDF forensic reports</p>
+        </div>
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+        </div>
+      </div>
+      <div class="stat-card-bar stat-bar-green"></div>
+    </div>
+  </div>
+
+  <!-- ── MAIN GRID ──────────────────────────────────────────────────── -->
+  <div class="dashboard-main">
+
+    <!-- Left column -->
+    <div class="dashboard-col-left">
+
+      <!-- Threat Distribution Chart -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot dot-amber"></span>
+            Threat Distribution
+          </h2>
+          <span class="card-badge">Live</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="threatChart" aria-label="Threat distribution doughnut chart"></canvas>
+          <div class="chart-center-label">
+            <span class="chart-center-num">{{ threat_data.high + threat_data.medium + threat_data.low }}</span>
+            <span class="chart-center-sub">Cases</span>
+          </div>
+        </div>
+        <!-- Legend -->
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot" style="background:var(--high)"></span>
+            <span>Critical</span>
+            <span class="legend-count">{{ threat_data.high }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:var(--medium)"></span>
+            <span>Elevated</span>
+            <span class="legend-count">{{ threat_data.medium }}</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot" style="background:var(--low)"></span>
+            <span>Standard</span>
+            <span class="legend-count">{{ threat_data.low }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot dot-indigo"></span>
+            Quick Actions
+          </h2>
+        </div>
+        <div class="quick-actions">
+          <a href="{{ url_for('upload.upload') }}" class="qa-btn qa-btn-primary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            New Analysis
+          </a>
+          <a href="{{ url_for('reports.list_reports') }}" class="qa-btn qa-btn-secondary">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+            View Reports
+          </a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right column -->
+    <div class="dashboard-col-right">
+
+      <!-- Activity Feed -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot dot-green"></span>
+            Recent Activity
+          </h2>
+          <span class="card-badge card-badge-green">{{ recent_cases|length }} events</span>
+        </div>
+        <div class="activity-feed">
+          {% if recent_cases %}
+            {% for case in recent_cases %}
+            <div class="activity-item">
+              <div class="activity-icon activity-icon-{{ case.risk_level }}">
+                {% if case.risk_level == 'high' %}⚠{% elif case.risk_level == 'medium' %}◎{% else %}✓{% endif %}
+              </div>
+              <div class="activity-content">
+                <div class="activity-top">
+                  <a href="{{ url_for('analysis.results', case_id=case.id) }}" class="activity-link">
+                    {{ case.original_filename[:30] }}{% if case.original_filename|length > 30 %}…{% endif %}
+                  </a>
+                  <span class="badge badge-{{ case.risk_level }}">{{ case.risk_level|upper }}</span>
+                </div>
+                <div class="activity-meta">
+                  <span>{{ case.platform|title }}</span>
+                  <span>·</span>
+                  <span>{{ case.message_count }} msgs</span>
+                  <span>·</span>
+                  <span>{{ case.flagged_count }} flagged</span>
+                </div>
+              </div>
+              <div class="activity-time">
+                {{ case.upload_time.strftime('%H:%M') if case.upload_time else '-' }}
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+          <div class="empty-state">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <p>No cases yet. <a href="{{ url_for('upload.upload') }}" class="auth-link">Upload a chat file</a> to begin.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── MESSAGES TABLE ─────────────────────────────────────────────── -->
+  {% if recent_messages %}
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        <span class="card-title-dot dot-red"></span>
+        Recent Flagged Messages
+      </h2>
+      <span class="card-badge card-badge-red">{{ recent_messages|length }} alerts</span>
+    </div>
+    <div class="table-wrapper">
+      <table class="data-table" aria-label="Flagged messages table">
+        <thead>
+          <tr>
+            <th>Sender</th>
+            <th>Message Preview</th>
+            <th>Risk Level</th>
+            <th>Threat Type</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for msg in recent_messages %}
+          <tr class="table-row row-{{ msg.risk_level }}">
+            <td class="font-mono text-sm">{{ msg.sender[:20] if msg.sender else 'Unknown' }}</td>
+            <td class="msg-preview">{{ msg.content[:80] }}{% if msg.content|length > 80 %}…{% endif %}</td>
+            <td><span class="badge badge-{{ msg.risk_level }}">{{ msg.risk_level|upper }}</span></td>
+            <td class="text-xs opacity-75">{{ msg.threat_types | join(', ') | replace('_', ' ') | truncate(30) if msg.threat_types else '—' }}</td>
+            <td>
+              <a href="{{ url_for('analysis.results', case_id=msg.case_id) }}" class="table-action-btn">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Helper to get CSS variables for Chart.js
+  const getVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  // Threat distribution doughnut chart
+  const ctx = document.getElementById('threatChart');
+  if (ctx) {
+    const chart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['High Risk', 'Medium Risk', 'Low Risk'],
+        datasets: [{
+          data: [{{ threat_data.high }}, {{ threat_data.medium }}, {{ threat_data.low }}],
+          backgroundColor: [getVar('--high'), getVar('--medium'), getVar('--low')],
+          borderColor: getVar('--bg-surface'),
+          borderWidth: 2,
+          hoverOffset: 4,
+        }]
+      },
+      options: {
+        cutout: '72%',
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => ` ${ctx.label}: ${ctx.parsed} case${ctx.parsed !== 1 ? 's' : ''}`
+            }
+          }
+        },
+        animation: { animateRotate: true, duration: 900 }
+      }
+    });
+
+    // Handle theme changes for the chart
+    window.addEventListener('theme-changed', (e) => {
+       setTimeout(() => {
+         chart.data.datasets[0].backgroundColor = [getVar('--high'), getVar('--medium'), getVar('--low')];
+         chart.data.datasets[0].borderColor = getVar('--bg-surface');
+         chart.update();
+       }, 100);
+    });
+
+    // Simulated Real-Time SOC Live Feed Monitor
+    setInterval(() => {
+      const feed = document.querySelector('.activity-feed');
+      if(feed && feed.children.length > 0) {
+        const emptyState = feed.querySelector('.empty-state');
+        if(emptyState) emptyState.remove();
+
+        const threats = [
+          { type: 'high', icon: '⚡', text: 'Suspicious IP Blocked', source: 'DarkWeb Proxy (Tor)' },
+          { type: 'medium', icon: '◎', text: 'Coercive Chat Detected', source: 'Telegram Bot' },
+          { type: 'low', icon: '✓', text: 'Safe File Uploaded', source: 'User Upload (Web)' },
+          { type: 'high', icon: '⚡', text: 'Scam Sequence Flagged', source: 'WhatsApp Export' }
+        ];
+        
+        const rnd = Math.floor(Math.random() * threats.length);
+        const alert = threats[rnd];
+        
+        const d = new Date();
+        const timeStr = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}:${d.getSeconds().toString().padStart(2, '0')}`;
+        
+        const newItem = document.createElement('div');
+        newItem.className = 'activity-item transition-all opacity-0';
+        newItem.style.borderLeft = '2px dashed var(--border)';
+        newItem.style.background = 'var(--bg-elevated)';
+        newItem.innerHTML = `
+          <div class="activity-icon activity-icon-${alert.type}" style="color: var(--${alert.type}); text-shadow: 0 0 8px var(--accent-glow);">${alert.icon}</div>
+          <div class="activity-content">
+            <div class="activity-top">
+              <span class="activity-link" style="color: var(--text-primary)">New Incoming Telemetry</span>
+              <span class="badge" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-secondary); font-size: 10px;">${alert.type.toUpperCase()}</span>
+            </div>
+            <div class="activity-meta"><span style="color:var(--text-muted)">${alert.source}</span> · <span style="color:var(--text-secondary)">${alert.text}</span></div>
+          </div>
+          <div class="activity-time animate-pulse font-mono" style="color: var(--text-muted)">${timeStr}</div>
+        `;
+        
+        feed.prepend(newItem);
+        setTimeout(() => newItem.style.opacity = '1', 50);
+        
+        if (feed.children.length > 5) feed.removeChild(feed.lastElementChild);
+      }
+    }, 8000); // Trigger every 8 seconds
+  }
+</script>
+{% endblock %}

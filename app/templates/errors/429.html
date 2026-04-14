@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}429 Rate Limited{% endblock %}
+{% block content %}
+<div class="error-page" style="text-align: center; padding: 100px 24px;">
+  <div class="error-code" style="font-family: 'Space Grotesk', sans-serif; font-size: 120px; font-weight: 700; color: #fff; line-height: 1;">429</div>
+  <div class="error-msg" style="font-family: 'Space Grotesk', sans-serif; font-size: 18px; letter-spacing: 4px; color: #666; margin-top: 20px;">TRAFFIC EXCEEDED</div>
+  <p class="error-sub" style="color: #444; margin-top: 12px; font-size: 14px;">System bandwidth limits reached. Decelerate request velocity and retry.</p>
+  <a href="{{ url_for('dashboard.index') }}" class="btn-outline" style="margin-top: 40px; display: inline-block;">RETURN TO HUB</a>
+</div>
+{% endblock %}

@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}Results — Case {{ case.id }}{% endblock %}
+{% block breadcrumb %}Results · CASE-{{ '%04d' % case.id }}{% endblock %}
+
+{% block content %}
+<div class="results-page" x-data="{ filter: 'all' }">
+
+  <!-- Page header -->
+  <div class="page-header results-header">
+    <div>
+      <h1 class="page-title">
+        <span class="page-title-icon">🔍</span>
+        Forensic Results
+      </h1>
+      <p class="page-subtitle">
+        CASE-{{ '%04d' % case.id }} &nbsp;·&nbsp; {{ case.original_filename }} &nbsp;·&nbsp; {{ case.platform|title }}
+      </p>
+    </div>
+    <div class="results-actions">
+      <a href="{{ url_for('analysis.timeline', case_id=case.id) }}" class="btn-secondary">
+        🕐 Timeline View
+      </a>
+      <form method="POST" action="{{ url_for('reports.generate', case_id=case.id) }}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn-primary">📄 Generate Report</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Case Status Dropdown -->
+  <div class="mb-4 flex items-center gap-4">
+    <label class="text-sm border border-border bg-bg-surface px-3 py-1 rounded text-text-secondary">
+      Case Status:
+      <select class="bg-transparent border-none text-text-primary font-bold ml-2 cursor-pointer outline-none" onchange="updateCaseStatus({{ case.id }}, this.value)">
+        <option value="open" {% if case.status == 'open' %}selected{% endif %} style="background:var(--bg-elevated)">Open</option>
+        <option value="investigating" {% if case.status == 'investigating' %}selected{% endif %} style="background:var(--bg-elevated)">Investigating</option>
+        <option value="closed" {% if case.status == 'closed' %}selected{% endif %} style="background:var(--bg-elevated)">Closed</option>
+        <option value="complete" {% if case.status == 'complete' %}selected{% endif %} style="background:var(--bg-elevated)">Complete</option>
+      </select>
+    </label>
+    <span id="status-spinner" class="hidden text-sm text-text-secondary">✅ Updated</span>
+  </div>
+
+  {% if case.analysis_summary == "SCAM PATTERN DETECTED" %}
+  <div class="alert mb-4 border border-border bg-bg-surface backdrop-blur-xl" style="box-shadow: var(--shadow);">
+    <span class="flash-icon" style="color: var(--accent)">⚡</span>
+    <strong style="color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase; font-size: 0.9em;">System Alert:</strong> 
+    <span style="color: var(--text-muted)">Pattern recognition engine identified high-fidelity malicious sequence.</span>
+  </div>
+  {% endif %}
+
+  <!-- Risk Score Banner -->
+  <div class="risk-banner risk-banner-{{ case.risk_level }}" style="border: 1px solid var(--border); background: var(--bg-surface);">
+    <div class="risk-banner-left">
+      <div class="risk-score-ring">
+        <svg viewBox="0 0 36 36" class="risk-ring-svg">
+          <path class="ring-track" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" stroke="var(--bg-elevated)"/>
+          <path class="ring-fill ring-fill-{{ case.risk_level }}"
+            stroke-dasharray="{{ case.risk_score }}, 100"
+            stroke="var(--high)"
+            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+            style="filter: drop-shadow(0 0 8px var(--accent-glow))"/>
+          <text x="18" y="20.35" class="ring-text" fill="var(--text-primary)">{{ '%.0f'|format(case.risk_score) }}</text>
+        </svg>
+      </div>
+      <div class="risk-info">
+        <p class="risk-level-label" style="color: var(--text-muted);">Intelligence Rating</p>
+        <p class="risk-level-value" style="color: var(--text-primary);">{{ case.risk_level|upper }}</p>
+        <p class="risk-sub" style="color: var(--text-muted);">Score: {{ '%.1f'|format(case.risk_score) }}/100</p>
+      </div>
+    </div>
+    <div class="risk-stats">
+      <div class="risk-stat">
+        <span class="risk-stat-num" style="color: var(--text-primary);">{{ case.message_count }}</span>
+        <span class="risk-stat-label">Nodes</span>
+      </div>
+      <div class="risk-stat">
+        <span class="risk-stat-num" style="color: var(--high); text-shadow: 0 0 10px var(--accent-glow);">{{ high_msgs|length }}</span>
+        <span class="risk-stat-label">Critical</span>
+      </div>
+      <div class="risk-stat">
+        <span class="risk-stat-num" style="color: var(--medium);">{{ medium_msgs|length }}</span>
+        <span class="risk-stat-label">Elevated</span>
+      </div>
+      <div class="risk-stat">
+        <span class="risk-stat-num" style="color: var(--low);">{{ low_msgs|length }}</span>
+        <span class="risk-stat-label">Standard</span>
+      </div>
+    </div>
+    {% if all_threats %}
+    <div class="threat-tags">
+      {% for threat, count in all_threats.items()|sort(attribute='1', reverse=True) %}
+      <span class="threat-tag" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted);">{{ threat|replace('_', ' ')|title }} ×{{ count }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar" style="background: var(--bg-surface); padding: 4px; border-radius: 8px; border: 1px solid var(--border);">
+    <button @click="filter = 'all'" :class="{ 'filter-active': filter === 'all' }" class="filter-btn">
+      All Nodes ({{ messages|length }})
+    </button>
+    <button @click="filter = 'high'" :class="{ 'filter-active': filter === 'high' }" class="filter-btn">
+      Critical ({{ high_msgs|length }})
+    </button>
+    <button @click="filter = 'medium'" :class="{ 'filter-active': filter === 'medium' }" class="filter-btn">
+      Elevated ({{ medium_msgs|length }})
+    </button>
+    <button @click="filter = 'low'" :class="{ 'filter-active': filter === 'low' }" class="filter-btn">
+      Standard ({{ low_msgs|length }})
+    </button>
+  </div>
+
+  <!-- Messages List -->
+  <div class="messages-list">
+    {% for msg in messages %}
+    <div
+      class="message-card"
+      style="
+        background: var(--bg-surface); 
+        border: 1px solid var(--border);
+        {% if msg.risk_level == 'high' %}box-shadow: inset 0 0 20px var(--accent-glow);{% endif %}
+      "
+      x-show="filter === 'all' || filter === '{{ msg.risk_level }}'"
+      x-transition
+    >
+      <!-- Message header -->
+      <div class="msg-header">
+        <div class="msg-sender-block">
+          <div class="msg-avatar" style="background: var(--{% if msg.risk_level == 'high' %}high{% elif msg.risk_level == 'medium' %}medium{% else %}low{% endif %}); color: var(--bg-base);">
+            {{ msg.sender[0].upper() if msg.sender else '?' }}
+          </div>
+          <div>
+            <span class="msg-sender" style="color: var(--text-primary); font-weight: 600;">{{ msg.sender or 'Unknown' }}</span>
+            <span class="msg-time" style="color: var(--text-muted);">
+              {% if msg.timestamp %}{{ msg.timestamp.strftime('%d %b %Y, %H:%M') }}{% else %}—{% endif %}
+            </span>
+          </div>
+        </div>
+        <div class="msg-badges">
+          <span class="badge" style="background: var(--bg-elevated); color: var(--{% if msg.risk_level == 'high' %}high{% else %}text-muted{% endif %}); border: 1px solid var(--border); font-size: 10px;">{{ msg.risk_level|upper }}</span>
+          {% if msg.risk_score > 0 %}
+          <span class="score-chip" style="background: var(--{% if msg.risk_level == 'high' %}high{% else %}bg-elevated{% endif %}); color: var({% if msg.risk_level == 'high' %}--bg-base{% else %}--text-muted{% endif %});">{{ '%.0f'|format(msg.risk_score) }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Message content with keyword highlighting -->
+      <div class="msg-body">
+        {% if msg.flagged and msg.matched_keywords %}
+          {% set content = msg.content %}
+          <p class="msg-text" style="color: var(--text-primary); {% if msg.risk_level == 'high' %}text-shadow: 0 0 10px var(--accent-glow);{% endif %}" data-keywords="{{ msg.matched_keywords|join(',') }}">
+            {{ msg.content }}
+          </p>
+        {% else %}
+          <p class="msg-text" style="color: var(--text-secondary);">{{ msg.content }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Threat tags -->
+      {% if msg.threat_types %}
+      <div class="msg-footer">
+        {% for tt in msg.threat_types %}
+        <span class="threat-pill" style="background: var(--bg-base); border: 1px solid var(--border); color: var(--text-muted); font-size: 11px;">{{ tt|replace('_', ' ')|title }}</span>
+        {% endfor %}
+        {% if msg.matched_keywords %}
+        <span class="keyword-pill">
+          Keywords: {{ msg.matched_keywords[:4]|join(', ') }}{% if msg.matched_keywords|length > 4 %} +{{ msg.matched_keywords|length - 4 }}{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    {% if not messages %}
+    <div class="empty-state">
+      <p>No messages found in this case.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Highlight matched keywords in flagged messages
+document.querySelectorAll('.msg-text-flagged').forEach(el => {
+  const keywords = (el.dataset.keywords || '').split(',').filter(k => k.trim());
+  if (!keywords.length) return;
+  let html = el.textContent;
+  keywords.forEach(kw => {
+    kw = kw.trim();
+    if (!kw) return;
+    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(${escaped})`, 'gi');
+    html = html.replace(re, '<mark class="kw-highlight">$1</mark>');
+  });
+});
+
+function updateCaseStatus(caseId, status) {
+  const spinner = document.getElementById('status-spinner');
+  fetch(`/api/case/${caseId}/status`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+    },
+    body: JSON.stringify({ status: status })
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.success) {
+      spinner.classList.remove('hidden');
+      setTimeout(() => spinner.classList.add('hidden'), 2000);
+    }
+  });
+}
+</script>
+{% endblock %}

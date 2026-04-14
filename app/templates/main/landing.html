@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>ChatLens AI — See the Threat Behind Every Message</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    /* Landing overrides */
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0; padding: 0;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    
+    h1, h2, h3, .hero-title {
+      font-family: 'Space Grotesk', sans-serif !important;
+      letter-spacing: -2px;
+    }
+
+    .nav { width: 100%; padding: 32px 48px; display: flex; justify-content: space-between; align-items: center; max-width: 1300px; }
+    .logo { font-size: 22px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 12px;}
+    .nav-links a { color: var(--text-muted); margin-left: 24px; font-weight: 500; font-size: 14px; text-decoration: none; transition: color 0.3s;}
+    .nav-links a:hover { color: var(--text-primary); }
+    
+    .hero { text-align: center; max-width: 900px; margin: 120px auto 160px; padding: 0 24px; position: relative; }
+    .hero-title { font-size: 72px; font-weight: 700; line-height: 1.05; margin-bottom: 28px; color: var(--text-primary); }
+    .hero-title span { color: var(--text-primary); text-shadow: 0 0 30px var(--accent-glow); }
+    .hero-sub { font-size: 18px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 48px; max-width: 650px; margin-inline: auto; }
+    
+    .hero-btns { display: flex; gap: 20px; justify-content: center; }
+    
+    .btn-glow {
+      padding: 16px 32px; background: var(--accent); color: var(--bg-base); border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none;
+      transition: all 0.3s; box-shadow: 0 0 20px var(--accent-glow);
+    }
+    .btn-glow:hover { transform: translateY(-2px); box-shadow: 0 0 40px var(--accent-glow); }
+    
+    .btn-outline {
+      padding: 16px 32px; background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); border-radius: 8px; font-size: 15px; font-weight: 600; text-decoration: none; backdrop-filter: blur(20px); transition: all 0.3s;
+    }
+    .btn-outline:hover { background: var(--bg-hover); border-color: var(--text-muted); }
+
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; padding: 0 24px; margin-bottom: 120px; }
+    .feature-card {
+      background: var(--bg-surface); border: 1px solid var(--border); 
+      border-radius: 12px; padding: 32px; transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .feature-card:hover { border-color: var(--text-muted); background: var(--bg-elevated); transform: translateY(-4px); }
+    .feature-icon { font-size: 28px; margin-bottom: 20px; color: var(--text-primary); opacity: 0.9; }
+    .feature-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary); }
+    .feature-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+    .how-it-works { padding: 0 24px 120px; max-width: 900px; width: 100%; }
+    .hiw-title { text-align: center; font-size: 36px; font-weight: 700; margin-bottom: 60px; color: var(--text-primary); }
+    .step { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; }
+    .step-num { 
+      width: 36px; height: 36px; border-radius: 4px; background: var(--accent); color: var(--bg-base); 
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0;
+    }
+    .step-content h3 { font-size: 21px; font-weight: 600; margin-bottom: 8px; color: var(--text-primary); }
+    .step-content p { color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="ChatLens AI" style="height: 100px; object-fit: contain; filter: drop-shadow(0 0 20px rgba(255,255,255,0.15)); transform: scale(1.1);">
+    </div>
+    <div class="nav-links">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard.index') }}">Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}" style="color:var(--accent)">Start Free</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="hero">
+    <h1 class="hero-title">See the Threat Behind<br><span>Every Message</span></h1>
+    <p class="hero-sub">AI-powered forensic analysis for detecting scams, blackmail, and cybercrime operations in Telegram, WhatsApp, and social conversations.</p>
+    
+    <div class="hero-btns">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('upload.upload') }}" class="btn-glow">Analyze Chat</a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn-outline">Open Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn-glow">Analyze Chat</a>
+        <a href="{{ url_for('auth.login') }}" class="btn-outline">Upload Evidence</a>
+      {% endif %}
+    </div>
+  </main>
+
+  <section class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3 class="feature-title">AI Risk Scoring</h3>
+      <p class="feature-text">Lightweight ML models run probabilistic classifications separating generic chat from sophisticated manipulation sequences.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🕵️</div>
+      <h3 class="feature-title">Sequence Detection</h3>
+      <p class="feature-text">Maps trust-building to urgency and financial requests, alerting you inherently to organized, multi-stage scam patterns.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🗣️</div>
+      <h3 class="feature-title">Hinglish & Tanglish</h3>
+      <p class="feature-text">Native regional support catches hybrid terms like "panam anupu" or "jaldi bhejo" where traditional English parsers fail.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔍</div>
+      <h3 class="feature-title">Blackmail Engine</h3>
+      <p class="feature-text">Analyzes coercion and extortion patterns, pulling explicit and contextual threat phrases out of long export records.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📄</div>
+      <h3 class="feature-title">Forensic PDF Reports</h3>
+      <p class="feature-text">Instantly compile robust Exergy-style branded PDF records perfect for cybercrime incident filings.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🖼️</div>
+      <h3 class="feature-title">Image Forensics</h3>
+      <p class="feature-text">Scan for potential manipulation artifacts, deepfake discrepancies, and EXIF anamolies rapidly.</p>
+    </div>
+  </section>
+
+  <section class="how-it-works">
+    <h2 class="hiw-title">How It Works</h2>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Export & Upload</h3>
+        <p>Export your chat history locally and upload it to our secure, sandboxed threat-detection engine.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>AI Threat Analysis</h3>
+        <p>The vector engine scans thousands of strings for phishing lines, linguistic hybrid threats, and context escalation.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Risk Classification</h3>
+        <p>Each message is mapped visually. Red alerts escalate to your attention immediately within the SOC results interface.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h3>Generate Report & Escalate</h3>
+        <p>Submit labeled outputs through our built in reporting tool for direct submission to case management databases.</p>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

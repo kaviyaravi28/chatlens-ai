@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Upload Chat{% endblock %}
+{% block breadcrumb %}Upload{% endblock %}
+
+{% block content %}
+<div class="upload-page" x-data="uploadZone()">
+
+  <div class="page-header">
+    <h1 class="page-title">
+      <span class="page-title-icon">📁</span>
+      Chat Upload
+    </h1>
+    <p class="page-subtitle">Upload a WhatsApp or Telegram chat export (.txt) for forensic analysis</p>
+  </div>
+
+  <div class="upload-grid">
+
+    <!-- Drop Zone Card -->
+    <div class="card upload-card">
+      <form method="POST" action="{{ url_for('upload.upload') }}" enctype="multipart/form-data"
+            id="upload-form" @submit="submitting = true" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <!-- Drag & Drop Zone -->
+        <div
+          id="drop-zone"
+          class="drop-zone"
+          :class="{ 'drop-zone-over': isDragging, 'drop-zone-selected': fileName }"
+          @dragover.prevent="isDragging = true"
+          @dragleave.prevent="isDragging = false"
+          @drop.prevent="handleDrop($event)"
+          @click="$refs.fileInput.click()"
+          role="button"
+          tabindex="0"
+          aria-label="Upload chat file"
+          @keydown.enter="$refs.fileInput.click()"
+        >
+          <input
+            type="file"
+            id="chatfile"
+            name="chatfile"
+            accept=".txt"
+            class="hidden"
+            x-ref="fileInput"
+            @change="handleFile($event)"
+          />
+
+          <div class="drop-zone-content" x-show="!fileName">
+            <div class="drop-icon" :class="{ 'drop-icon-pulse': isDragging }">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <p class="drop-title">Drop chat file here</p>
+            <p class="drop-sub">or <span class="drop-link">click to browse</span></p>
+            <p class="drop-hint">Only .txt files · Max 5 MB</p>
+          </div>
+
+          <div class="file-selected-info" x-show="fileName" x-cloak>
+            <div class="file-icon">📄</div>
+            <p class="file-name" x-text="fileName"></p>
+            <p class="file-size" x-text="fileSize"></p>
+            <button type="button" class="remove-file" @click.stop="clearFile()" aria-label="Remove file">✕ Remove</button>
+          </div>
+        </div>
+
+        <!-- Progress bar (shown during submit) -->
+        <div class="upload-progress" x-show="submitting" x-cloak>
+          <div class="progress-label">
+            <span>Analyzing chat…</span>
+            <span class="font-mono text-sm" x-text="progress + '%'"></span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" :style="`width: ${progress}%`"></div>
+          </div>
+          <p class="progress-status">Running threat detection engine…</p>
+        </div>
+
+        <!-- Submit -->
+        <button
+          type="submit"
+          id="submit-upload"
+          class="btn-primary btn-full mt-6"
+          :disabled="!fileName || submitting"
+          :class="{ 'btn-disabled': !fileName || submitting }"
+        >
+          <span x-show="!submitting">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline mr-2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            RUN FORENSIC ANALYSIS
+          </span>
+          <span x-show="submitting" x-cloak>
+            <span class="spinner"></span> ANALYZING…
+          </span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Info Panel -->
+    <div class="upload-info-col">
+
+      <!-- Supported formats -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot" style="background: var(--accent); box-shadow: 0 0 8px var(--accent-glow);"></span>
+            Supported Formats
+          </h2>
+        </div>
+        <div class="format-list">
+          <div class="format-item">
+            <span class="format-icon" style="background: var(--bg-hover); color: var(--text-primary); padding: 12px; border-radius: 8px;">💬</span>
+            <div>
+              <p class="format-name" style="color: var(--text-primary); font-weight: 500;">WhatsApp Export</p>
+              <p class="format-example font-mono" style="color: var(--text-muted); font-size: 11px;">12/31/2023, 10:30 AM - John: Hello</p>
+            </div>
+          </div>
+          <div class="format-item">
+            <span class="format-icon" style="background: var(--bg-hover); color: var(--text-primary); padding: 12px; border-radius: 8px;">✈️</span>
+            <div>
+              <p class="format-name" style="color: var(--text-primary); font-weight: 500;">Telegram Export</p>
+              <p class="format-example font-mono" style="color: var(--text-muted); font-size: 11px;">Name&nbsp;·&nbsp;22:30&nbsp;·&nbsp;Message</p>
+            </div>
+          </div>
+          <div class="format-item">
+            <span class="format-icon" style="background: var(--bg-hover); color: var(--text-primary); padding: 12px; border-radius: 8px;">📝</span>
+            <div>
+              <p class="format-name" style="color: var(--text-primary); font-weight: 500;">Raw Text</p>
+              <p class="format-example font-mono" style="color: var(--text-muted); font-size: 11px;">Any plain-text conversation log</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detection capabilities -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot" style="background: var(--high);"></span>
+            Detection Capabilities
+          </h2>
+        </div>
+        <ul class="detection-list" style="list-style: none; padding: 0;">
+          <li class="detection-item" style="color: var(--text-primary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--high); box-shadow: 0 0 8px var(--accent-glow);"></span>
+            OTP & Financial Scams
+          </li>
+          <li class="detection-item" style="color: var(--text-primary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--high); box-shadow: 0 0 8px var(--accent-glow);"></span>
+            Phishing URLs
+          </li>
+          <li class="detection-item" style="color: var(--text-primary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--high); box-shadow: 0 0 8px var(--accent-glow);"></span>
+            Blackmail & Coercion
+          </li>
+          <li class="detection-item" style="color: var(--text-secondary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--medium);"></span>
+            Identity Theft Attempts
+          </li>
+          <li class="detection-item" style="color: var(--text-secondary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--medium);"></span>
+            Urgency Pressure Tactics
+          </li>
+          <li class="detection-item" style="color: var(--text-secondary); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--medium);"></span>
+            Impersonation Patterns
+          </li>
+          <li class="detection-item" style="color: var(--text-muted); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--low);"></span>
+            Hinglish / Tanglish Keywords
+          </li>
+          <li class="detection-item" style="color: var(--text-muted); display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 12px;">
+            <span style="width: 4px; height: 4px; border-radius: 50%; background: var(--low);"></span>
+            Suspicious Link Patterns
+          </li>
+        </ul>
+      </div>
+
+      <!-- Sample file -->
+      <div class="card card-highlight">
+        <div class="card-header">
+          <h2 class="card-title">
+            <span class="card-title-dot dot-green"></span>
+            Demo File
+          </h2>
+        </div>
+        <p class="text-sm opacity-75 mb-3">Download a sample scam chat to test the analyzer.</p>
+        <a href="{{ url_for('static', filename='sample_chat.txt') }}" download class="btn-secondary btn-full">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="inline mr-2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download sample_chat.txt
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

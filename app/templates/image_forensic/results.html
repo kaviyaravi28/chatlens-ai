@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% block title %}Image Analysis - {{ case.original_filename }}{% endblock %}
+{% block breadcrumb %}Image Forensics / Results{% endblock %}
+
+{% block content %}
+<div class="result-header flex justify-between items-start">
+  <div>
+    <div class="result-title-area">
+      <h1 class="result-title text-2xl font-bold" style="font-family: 'Space Grotesk', sans-serif; color: var(--text-primary);">{{ case.original_filename }}</h1>
+      <span class="badge" style="background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border); font-size: 11px; margin-top: 8px; display: inline-block;">{{ case.risk_level|upper }} ASSESSMENT</span>
+    </div>
+    <div class="result-meta mt-2 text-xs" style="color: var(--text-muted);">
+      OBJECT ID: {{ case.id }} · DETECTED: {{ case.upload_time.strftime('%Y-%m-%d %H:%M UTC') }}
+    </div>
+  </div>
+  <div>
+    <a href="{{ url_for('image_forensic.download_report', case_id=case.id) }}" class="btn-outline" style="padding: 10px 20px; font-size: 13px;">
+      <svg class="h-4 w-4 mr-2 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+      EXPORT DOSSIER
+    </a>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+  
+  <!-- Left Col: Preview & Risk -->
+  <div class="lg:col-span-1 space-y-6">
+    <!-- Image Preview -->
+    <div class="card" style="border: 1px solid var(--border);">
+      <div class="card-header">
+        <h2 class="card-title">SOURCE ARTIFACT</h2>
+      </div>
+      <div class="p-6 flex justify-center bg-bg-base overflow-hidden relative group">
+        <div class="text-center p-8 bg-bg-surface/40 rounded border border-border w-full">
+            <svg class="w-16 h-16 mx-auto mb-4" style="color: var(--text-muted)" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            <p class="text-[10px] font-mono break-all opacity-50" style="color: var(--text-muted)">{{ case.stored_filename }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk Score -->
+    <div class="card" style="border: 1px solid var(--border);">
+      <div class="card-header">
+        <h2 class="card-title">FORENSIC INTEGRITY RATING</h2>
+      </div>
+      <div class="p-6 flex flex-col items-center">
+        <!-- Circular Progress (Monochrome) -->
+        <div class="relative w-32 h-32 flex items-center justify-center rounded-full bg-bg-elevated border-2" style="border-color: var(--{% if case.risk_level == 'high' %}high{% else %}border{% endif %}); box-shadow: var(--{% if case.risk_level == 'high' %}shadow{% else %}none{% endif %});">
+            <span class="text-4xl font-bold font-mono text-text-primary" style="{% if case.risk_level == 'high' %}text-shadow: 0 0 10px var(--accent-glow){% endif %}">{{ case.risk_score|int }}</span>
+        </div>
+        
+        <p class="mt-6 text-xs text-center leading-relaxed" style="color: var(--text-muted);">Integrity assessment calculated via EXIF metadata analysis, header verification, and software signature detection.</p>
+      </div>
+    </div>
+    
+    <!-- Forensic Recommendations -->
+    <div class="card" style="border-color: var(--border); background: var(--bg-hover);">
+      <div class="card-header" style="background: var(--bg-elevated);">
+         <h2 class="card-title" style="color: var(--text-primary); font-weight: 600;">RECOMMENDATIONS</h2>
+      </div>
+      <div class="p-5 text-sm space-y-4">
+         <ul class="space-y-3 opacity-80" style="list-style: none; padding: 0;">
+            <li class="flex items-start gap-3">
+              <span class="text-[10px] mt-1">01.</span>
+              <span>Verify image source origin and transmission chain history.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-[10px] mt-1">02.</span>
+              <span>If software signatures were detected, analyze for JPEG compression artifacts.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="text-[10px] mt-1">03.</span>
+              <span>Cross-reference available timestamps with system/application logs.</span>
+            </li>
+         </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Col: Metadata & Properties -->
+  <div class="lg:col-span-2 space-y-6">
+    
+    <!-- Forensic Findings -->
+    <div class="card" style="border: 1px solid var(--border);">
+      <div class="card-header border-b border-border">
+        <h2 class="card-title">FORENSIC ASSESSMENT REPORT</h2>
+      </div>
+      <div class="p-5">
+        {% if tampering %}
+            <ul class="space-y-4" style="list-style: none; padding: 0;">
+            {% for flag in tampering.get('findings', []) %}
+                <li class="flex items-start p-3 rounded bg-bg-base/30 border border-border/50">
+                    <span style="color: var(--text-primary); margin-right: 12px; font-size: 14px;">{% if 'CRITICAL' in flag %}⚠️{% elif 'WARNING' in flag %}🔸{% else %}🔹{% endif %}</span>
+                    <span class="text-sm font-medium" style="color: var(--text-secondary);">{{ flag }}</span>
+                </li>
+            {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-sm" style="color: var(--text-muted);">No significant forensic anomalies detected in file structure.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Technical File Specifications -->
+    <div class="card" style="border: 1px solid var(--border);">
+      <div class="card-header border-b border-border">
+        <h2 class="card-title">TECHNICAL FILE SPECIFICATIONS</h2>
+      </div>
+      <div class="p-0">
+        <table class="w-full text-sm text-left">
+          <tbody class="divide-y divide-border-subtle">
+            {% set props = tampering.get('properties', {}) %}
+            <tr class="hover:bg-bg-hover">
+              <td class="py-3 px-5 font-semibold text-[10px] uppercase tracking-wider" style="color: var(--text-muted); width: 30%;">Encoding Format</td>
+              <td class="py-3 px-5 font-mono text-[11px]" style="color: var(--text-primary);">{{ props.get('format', 'UNKNOWN') }}</td>
+            </tr>
+            <tr class="hover:bg-bg-hover">
+              <td class="py-3 px-5 font-semibold text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">Native Resolution</td>
+              <td class="py-3 px-5 font-mono text-[11px]" style="color: var(--text-primary);">{{ props.get('resolution', 'N/A') }}</td>
+            </tr>
+            <tr class="hover:bg-bg-hover">
+              <td class="py-3 px-5 font-semibold text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">Binary Size</td>
+              <td class="py-3 px-5 font-mono text-[11px]" style="color: var(--text-primary);">{{ props.get('size_mb', 0) }} MB ({{ props.get('size_kb', 0) }} KB)</td>
+            </tr>
+            <tr class="hover:bg-bg-hover">
+              <td class="py-3 px-5 font-semibold text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">Color Mode</td>
+              <td class="py-3 px-5 font-mono text-[11px]" style="color: var(--text-primary);">{{ props.get('mode', 'N/A') }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- EXIF Metadata Table -->
+    <div class="card" style="border: 1px solid var(--border);">
+      <div class="card-header">
+        <h2 class="card-title">ARTIFACT METADATA (EXIF)</h2>
+      </div>
+      <div class="p-0">
+        {% if metadata %}
+            {% if 'error' in metadata %}
+                <div class="p-5 text-sm" style="color: var(--text-primary); opacity: 0.5;">{{ metadata.error }}</div>
+            {% else %}
+                <div class="max-h-64 overflow-y-auto" style="scrollbar-width: thin;">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-bg-elevated sticky top-0 border-b border-border">
+                            <tr>
+                                <th class="py-3 px-5 font-semibold text-[10px]" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Tag</th>
+                                <th class="py-3 px-5 font-semibold text-[10px]" style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Value</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle">
+                            {% for key, value in metadata.items() %}
+                            <tr class="hover:bg-bg-hover">
+                                <td class="py-2.5 px-5 font-mono text-[11px]" style="color: var(--text-secondary);">{{ key }}</td>
+                                <td class="py-2.5 px-5 font-mono text-[11px] opacity-80 break-words" style="color: var(--text-primary);">{{ value }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% else %}
+           <div class="p-6 text-sm" style="color: var(--text-muted);">No metadata signatures found.</div>
+        {% endif %}
+      </div>
+    </div>
+    
+  </div>
+</div>
+{% endblock %}
