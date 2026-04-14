@@ -76,12 +76,31 @@ http://127.0.0.1:5000
 ## 📂 Project Structure
 
 chatlens-ai/
-│── app.py
-│── modules/
-│── templates/
-│── static/
-│── dataset.csv
-│── requirements.txt
+├── app/                        # Main Application Package
+│   ├── __init__.py             # App Factory & Extension Init
+│   ├── models/                 # SQLAlchemy Data Models
+│   ├── routes/                 # Blueprints (Controllers)
+│   │   ├── analysis.py         # Chat Analysis logic
+│   │   ├── auth.py             # User Login/Registration
+│   │   ├── dashboard.py        # SOC Dashboard
+│   │   ├── image_forensic.py   # Image analysis endpoints
+│   │   └── upload.py           # File handling
+│   ├── services/               # Business Logic (The "Engine")
+│   │   ├── analyzer.py         # AI Threat Detection
+│   │   ├── image_analyzer.py   # Forensic image processing
+│   │   ├── parser.py           # Chat export parsing (txt/json)
+│   │   └── report_generator.py # PDF/HTML forensic reports
+│   ├── static/                 # Frontend Assets (CSS/JS/Images)
+│   ├── templates/              # HTML Templates (organized by module)
+│   └── utils/                  # Helper functions & validators
+├── config/                     # Environment Configurations
+├── reports_output/             # Generated forensic reports
+├── tests/                      # Unit & Functional Tests
+├── uploads/                    # Temp storage for forensic files
+├── .env                        # Environment Variables (Secrets)
+├── requirements.txt            # Python Dependencies
+└── run.py                      # Application Entry Point
+
 
 ------------------------------------------------
 
