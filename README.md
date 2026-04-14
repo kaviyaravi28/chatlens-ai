@@ -46,7 +46,8 @@ ChatLens AI helps:
 
 1. Clone the repository:
 
-git clone https://github.com/YOUR_USERNAME/chatlens-ai.git
+git clone https://github.com/kaviyaravi28/chatlens-ai.git
+
 cd chatlens-ai
 
 2. Create virtual environment:
