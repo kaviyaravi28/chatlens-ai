@@ -1,110 +1,107 @@
-# 🚀 ChatLens AI — AI-Powered Chat Forensic Analyzer
+# 🚀 ChatLens AI  
+### 🔍 See the Threat Behind Every Message
 
-See the Threat Behind Every Message
+> AI-Powered Chat Forensic Analyzer for Cybercrime Detection
 
-ChatLens AI is a cybersecurity-focused web application that analyzes chat conversations and detects potential threats such as scams, fraud, and blackmail using a hybrid approach of rule-based detection and machine learning.
+---
 
-------------------------------------------------
+## 🧠 Overview
 
-## 📖 Description
+ChatLens AI is a modern cybersecurity web application designed to analyze chat conversations and detect hidden threats such as scams, fraud, blackmail, and phishing attempts.
 
-With the rapid increase in cybercrime through messaging platforms like WhatsApp and Telegram, analyzing chat data has become essential in digital investigations.
+Built using a hybrid approach of Machine Learning + Rule-Based Detection, it helps investigators uncover digital evidence quickly and efficiently.
 
-ChatLens AI helps:
+---
 
-- Detect suspicious messages automatically  
-- Identify cyber threats (scam, fraud, blackmail)  
-- Assist investigators with structured forensic reports  
-- Reduce manual analysis effort  
+## 🌐 Why ChatLens AI?
 
-------------------------------------------------
+With the rise of cybercrime through messaging platforms like:
 
-## ✨ Features
+- WhatsApp  
+- Telegram  
+- Instagram DMs  
 
-- Chat file upload and parsing  
-- AI-based message classification (TF-IDF + Logistic Regression)  
-- Scam / Fraud / Blackmail detection  
-- Hinglish & Tanglish support  
-- Risk scoring system  
-- Timeline analysis  
-- PDF forensic report generation  
-- Secure system with input validation  
+Investigators face:
 
-------------------------------------------------
+- Huge volumes of chat data  
+- Time-consuming manual analysis  
+- Risk of missing critical evidence  
 
-## 🧠 Technologies Used
+👉 ChatLens AI solves this with automation.
 
-- Python, Flask  
-- HTML, CSS, JavaScript  
-- Scikit-learn (Machine Learning)  
-- SQLite / MySQL  
-- ReportLab  
+---
 
-------------------------------------------------
+## ✨ Key Features
 
-## ⚙️ Installation Guide
+- 🔍 Chat File Analysis  
+- 🤖 AI-Based Detection (TF-IDF + Logistic Regression)  
+- ⚠️ Scam / Fraud / Blackmail Detection  
+- 🌍 Hinglish & Tanglish Support  
+- 📊 Risk Scoring System  
+- 📅 Timeline Analysis  
+- 📄 PDF Forensic Report Generation  
+- 🔐 Secure System Design  
 
-1. Clone the repository:
+---
 
+## 🧰 Tech Stack
+
+Backend: Python, Flask  
+Frontend: HTML, CSS, JavaScript  
+Machine Learning: Scikit-learn  
+Database: SQLite / MySQL  
+Reports: ReportLab  
+
+---
+
+## ⚙️ Installation
+
+```bash
 git clone https://github.com/kaviyaravi28/chatlens-ai.git
-
 cd chatlens-ai
 
-2. Create virtual environment:
-
 python3 -m venv venv
-
-3. Activate environment:
-
 source venv/bin/activate
 
-4. Install dependencies:
-
 pip install -r requirements.txt
+```
 
-------------------------------------------------
+---
 
-## ▶️ How to Run
+## ▶️ Run the Application
 
-python app.py
+```bash
+python run.py
+```
 
-Open browser:
-http://127.0.0.1:5000
+Open in browser:  
+http://127.0.0.1:5000  
 
-------------------------------------------------
+---
 
 ## 📂 Project Structure
 
+```bash
 chatlens-ai/
-├── app/                        # Main Application Package
-│   ├── __init__.py             # App Factory & Extension Init
-│   ├── models/                 # SQLAlchemy Data Models
-│   ├── routes/                 # Blueprints (Controllers)
-│   │   ├── analysis.py         # Chat Analysis logic
-│   │   ├── auth.py             # User Login/Registration
-│   │   ├── dashboard.py        # SOC Dashboard
-│   │   ├── image_forensic.py   # Image analysis endpoints
-│   │   └── upload.py           # File handling
-│   ├── services/               # Business Logic (The "Engine")
-│   │   ├── analyzer.py         # AI Threat Detection
-│   │   ├── image_analyzer.py   # Forensic image processing
-│   │   ├── parser.py           # Chat export parsing (txt/json)
-│   │   └── report_generator.py # PDF/HTML forensic reports
-│   ├── static/                 # Frontend Assets (CSS/JS/Images)
-│   ├── templates/              # HTML Templates (organized by module)
-│   └── utils/                  # Helper functions & validators
-├── config/                     # Environment Configurations
-├── reports_output/             # Generated forensic reports
-├── tests/                      # Unit & Functional Tests
-├── uploads/                    # Temp storage for forensic files
-├── .env                        # Environment Variables (Secrets)
-├── requirements.txt            # Python Dependencies
-└── run.py                      # Application Entry Point
+├── app/
+│   ├── models/
+│   ├── routes/
+│   ├── services/
+│   ├── static/
+│   ├── templates/
+│   └── utils/
+├── config/
+├── reports_output/
+├── tests/
+├── uploads/
+├── .env
+├── requirements.txt
+└── run.py
+```
 
+---
 
-------------------------------------------------
-
-## 🧪 Usage
+## 🧪 How to Use
 
 1. Login to the system  
 2. Upload chat file (.txt)  
@@ -112,53 +109,76 @@ chatlens-ai/
 4. View detected threats  
 5. Generate forensic report  
 
-------------------------------------------------
+---
 
 ## 📊 Example Output
 
-- Risk Score: 85% (High Risk)  
-- Detected Messages:
-  "Send OTP now" → Scam  
-  "I will leak your photos" → Blackmail  
+```
+Risk Score: 85% (HIGH RISK)
 
-- PDF report generated with analysis  
+Detected Messages:
+"Send OTP now" → Scam  
+"I will leak your photos" → Blackmail  
+```
 
-------------------------------------------------
+PDF forensic report will be generated automatically.
+
+---
 
 ## 🔐 Security Features
 
 - Input validation  
 - Secure file handling  
 - Password hashing (bcrypt)  
-- Protection against:
-  - XSS  
-  - SQL Injection  
-  - CSRF  
 
-------------------------------------------------
+Protection against:
+- XSS  
+- SQL Injection  
+- CSRF  
 
-## 🚀 Future Improvements
+---
+
+## 🚀 Future Enhancements
 
 - Deep learning-based detection  
-- Real-time monitoring  
+- Real-time chat monitoring  
 - Advanced image forensics  
+- Dark web intelligence integration  
 
-------------------------------------------------
+---
 
 ## 👨‍💻 Author
 
-Kaviyaravi
+Kaviyaravi  
 
-------------------------------------------------
+---
 
 ## 📜 License
 
-MIT License
+MIT License  
 
-------------------------------------------------
+---
 
 ## ⭐ Final Note
 
-This project demonstrates cybersecurity concepts, digital forensics, and machine learning integration.
+ChatLens AI demonstrates:
 
-Suitable for academic, portfolio, and practical learning use.
+- Cybersecurity  
+- Digital Forensics  
+- AI Integration  
+
+Perfect for academic projects, portfolios, and real-world learning.
+
+---
+
+## 💥 Support
+
+If you like this project:
+
+⭐ Star the repository  
+🍴 Fork it  
+🚀 Build something awesome  
+
+---
+
+> "Not all threats are visible. ChatLens AI reveals what others miss."
